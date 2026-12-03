@@ -370,7 +370,17 @@ def render_evidence_cards(evidence: list[dict], lang: str):
                 title_zh = html.escape(str(m.get("title_zh", "")))
                 title_en = html.escape(str(m.get("title_en", "")))
                 rating = m.get("vote_average", "-")
-                genres = " / ".join(m.get("genres") or [])
+                zh_to_en_genre = {
+                    "动作": "Action", "冒险": "Adventure", "动画": "Animation", "喜剧": "Comedy",
+                    "犯罪": "Crime", "纪录片": "Documentary", "剧情": "Drama", "家庭": "Family",
+                    "奇幻": "Fantasy", "历史": "History", "恐怖": "Horror", "音乐": "Music",
+                    "悬疑": "Mystery", "爱情": "Romance", "科幻": "Sci-Fi", "惊悚": "Thriller",
+                    "战争": "War", "西部": "Western",
+                }
+                raw_genres = m.get("genres") or []
+                if lang == "en":
+                    raw_genres = [zh_to_en_genre.get(g, g) for g in raw_genres]
+                genres = " / ".join(raw_genres)
                 snippet = html.escape(str(m.get("matched_evidence", ""))[:180])
                 is_live = m.get("source") == "tmdb_live" or m.get("doc_type") == "tmdb_live"
                 is_tv = m.get("media_type") == "tv"
@@ -384,11 +394,18 @@ def render_evidence_cards(evidence: list[dict], lang: str):
                     f"background:rgba(245,176,65,0.14);color:#FAD384;border:1px solid rgba(245,176,65,0.32);'>"
                     f"{media_icon} · {t['source_local']}</span>"
                 )
-                heading = (
-                    f"{title_en} <span style='color:#94A3B8;font-weight:400;'>({title_zh})</span>"
-                    if lang == "en"
-                    else f"《{title_zh}》 <span style='color:#94A3B8;font-weight:400;'>({title_en})</span>"
-                )
+                if lang == "en":
+                    heading = (
+                        f"{title_en}"
+                        if title_zh == title_en or not title_zh
+                        else f"{title_en} <span style='color:#94A3B8;font-weight:400;'>({title_zh})</span>"
+                    )
+                else:
+                    heading = (
+                        f"《{title_zh}》"
+                        if title_zh == title_en or not title_en
+                        else f"《{title_zh}》 <span style='color:#94A3B8;font-weight:400;'>({title_en})</span>"
+                    )
                 st.markdown(
                     f"""
                     <div class="vibe-card">
@@ -441,22 +458,26 @@ def render_meta_bar(meta: dict, lang: str):
             f'border:1px solid rgba(16,185,129,0.45);">{learned_text}</span>'
         )
 
+    tags = [
+        f'<span class="meta-tag" style="color:{color};background:{bg};border:1px solid {color}55;">{label}</span>'
+    ]
+    if guard_html:
+        tags.append(guard_html)
+    if learned_html:
+        tags.append(learned_html)
+    tags.append(
+        f'<span class="meta-tag" style="color:#94A3B8;background:rgba(255,255,255,0.05);">⚡ {latency:.1f}s</span>'
+    )
+
     st.markdown(
-        f"""
-        <div class="meta-bar">
-            <span class="meta-tag" style="color:{color};background:{bg};border:1px solid {color}55;">{label}</span>
-            {guard_html}
-            {learned_html}
-            <span class="meta-tag" style="color:#94A3B8;background:rgba(255,255,255,0.05);">⚡ {latency:.1f}s</span>
-        </div>
-        """,
+        f'<div class="meta-bar">{"".join(tags)}</div>',
         unsafe_allow_html=True,
     )
 
 
 def init_session_state():
     if "lang" not in st.session_state:
-        st.session_state.lang = "zh"
+        st.session_state.lang = "en"
     if "thread_id" not in st.session_state:
         st.session_state.thread_id = f"ui_session_{uuid.uuid4().hex[:8]}"
     if "messages" not in st.session_state:
@@ -487,11 +508,11 @@ def main():
     with st.sidebar:
         lang_choice = st.radio(
             I18N[st.session_state.lang]["lang_label"],
-            options=["中文", "English"],
-            index=0 if st.session_state.lang == "zh" else 1,
+            options=["English", "中文"],
+            index=0 if st.session_state.lang == "en" else 1,
             horizontal=True,
         )
-        st.session_state.lang = "zh" if lang_choice == "中文" else "en"
+        st.session_state.lang = "en" if lang_choice == "English" else "zh"
         lang = st.session_state.lang
         t = I18N[lang]
 
@@ -583,15 +604,7 @@ def main():
 
         st.divider()
 
-        # --- 3. 动态精准字幕库 + 边聊边学上传面板 + 监控状态 ---
-        indexed_summary = engine.get_indexed_movies_summary()
-        total_chunks = sum(cnt for _, _, cnt in indexed_summary)
-        if lang == "en":
-            st.markdown(f"#### 🌍 Global TMDB + Local Subtitles ({len(indexed_summary)} · {total_chunks:,} chunks)")
-            st.markdown("\n".join(f"- **{en}** *({zh}, {cnt})*" for zh, en, cnt in indexed_summary))
-        else:
-            st.markdown(f"#### 🌍 全球 TMDB + 本地字幕库（{len(indexed_summary)} 部 · {total_chunks:,} 切片）")
-            st.markdown("\n".join(f"- 《{zh}》 *{en}*（{cnt} 条）" for zh, en, cnt in indexed_summary))
+        # --- 3. 边聊边学上传面板 + 监控状态（片库清单已隐藏，后台检索与热入库照常工作）---
 
         os_on = is_opensubtitles_configured()
         if lang == "en":

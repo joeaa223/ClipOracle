@@ -39,6 +39,36 @@ GENRE_ID_TO_ZH = {
     10768: "战争政治",
 }
 
+GENRE_ID_TO_EN = {
+    28: "Action",
+    12: "Adventure",
+    16: "Animation",
+    35: "Comedy",
+    80: "Crime",
+    99: "Documentary",
+    18: "Drama",
+    10751: "Family",
+    14: "Fantasy",
+    36: "History",
+    27: "Horror",
+    10402: "Music",
+    9648: "Mystery",
+    10749: "Romance",
+    878: "Sci-Fi",
+    10770: "TV Movie",
+    53: "Thriller",
+    10752: "War",
+    37: "Western",
+    10759: "Action & Adventure",
+    10762: "Kids",
+    10763: "News",
+    10764: "Reality",
+    10765: "Sci-Fi & Fantasy",
+    10766: "Soap",
+    10767: "Talk",
+    10768: "War & Politics",
+}
+
 # 将常见的电影类型 ID 映射为电视剧兼容的类型 ID（方便 discover/tv 准确召回）
 MOVIE_TO_TV_GENRE = {
     28: 10759,   # 动作 -> 动作冒险
@@ -60,17 +90,27 @@ def _get_headers() -> dict | None:
     }
 
 
-def _format_media_item(raw: dict, media_type: str = "movie") -> dict:
-    """将 TMDB 原始电影或剧集对象整理成与本地 Path B 兼容的统一卡片结构"""
+def _format_media_item(raw: dict, media_type: str = "movie", lang: str = "zh") -> dict:
+    """将 TMDB 原始电影或剧集对象整理成与本地 Path B 兼容的统一卡片结构（支持中英文）"""
     is_tv = media_type == "tv"
     genre_ids = raw.get("genre_ids") or []
-    genres = [GENRE_ID_TO_ZH[gid] for gid in genre_ids if gid in GENRE_ID_TO_ZH]
+    genre_map = GENRE_ID_TO_EN if lang == "en" else GENRE_ID_TO_ZH
+    genres = [genre_map[gid] for gid in genre_ids if gid in genre_map]
     overview = (raw.get("overview") or "").strip()
-    release_date = (raw.get("first_air_date") if is_tv else raw.get("release_date")) or "未知"
-    title_zh = (raw.get("name") if is_tv else raw.get("title")) or (
-        raw.get("original_name") if is_tv else raw.get("original_title")
-    ) or "未知作品"
-    title_en = (raw.get("original_name") if is_tv else raw.get("original_title")) or title_zh
+    release_date = (raw.get("first_air_date") if is_tv else raw.get("release_date")) or (
+        "Unknown" if lang == "en" else "未知"
+    )
+    localized = (raw.get("name") if is_tv else raw.get("title")) or ""
+    original = (raw.get("original_name") if is_tv else raw.get("original_title")) or ""
+
+    if lang == "en":
+        title_en = localized or original or "Unknown Title"
+        title_zh = original or title_en
+        fallback_msg = f"[{release_date}] TMDB Global Live Match"
+    else:
+        title_zh = localized or original or "未知作品"
+        title_en = original or title_zh
+        fallback_msg = f"[{release_date}] TMDB 全球实时检索命中"
 
     return {
         "tmdb_id": f"{'tv' if is_tv else 'movie'}_{raw.get('id')}",
@@ -83,16 +123,17 @@ def _format_media_item(raw: dict, media_type: str = "movie") -> dict:
         "doc_type": "tmdb_live",
         "source": "tmdb_live",
         "rerank_score": 1.0,
-        "matched_evidence": f"[{release_date}] {overview}" if overview else f"[{release_date}] TMDB 全球实时检索命中",
+        "matched_evidence": f"[{release_date}] {overview}" if overview else fallback_msg,
     }
 
 
-def search_tmdb_by_title(query: str, media_type: str = "both", limit: int = 5) -> list[dict]:
+def search_tmdb_by_title(query: str, media_type: str = "both", limit: int = 5, lang: str = "zh") -> list[dict]:
     """按片名/剧名实时搜索全球电影与电视剧（media_type: 'movie' | 'tv' | 'both'）"""
     headers = _get_headers()
     if not headers or not query.strip():
         return []
 
+    tmdb_lang = "en-US" if lang == "en" else "zh-CN"
     types_to_search = ["movie", "tv"] if media_type == "both" else [media_type]
     combined: list[dict] = []
 
@@ -103,7 +144,7 @@ def search_tmdb_by_title(query: str, media_type: str = "both", limit: int = 5) -
                 headers=headers,
                 params={
                     "query": query.strip(),
-                    "language": "zh-CN",
+                    "language": tmdb_lang,
                     "include_adult": "false",
                     "page": 1,
                 },
@@ -112,11 +153,10 @@ def search_tmdb_by_title(query: str, media_type: str = "both", limit: int = 5) -
             resp.raise_for_status()
             results = resp.json().get("results") or []
             per_limit = max(2, limit // len(types_to_search)) if media_type == "both" else limit
-            combined.extend(_format_media_item(r, media_type=mtype) for r in results[:per_limit])
+            combined.extend(_format_media_item(r, media_type=mtype, lang=lang) for r in results[:per_limit])
         except Exception as e:
             print(f"⚠️ [TMDB 实时搜索/{mtype}] 搜索失败: {e}")
 
-    # 按评分/相关度微调排序，优先返回有简介和较高评分的结果
     return combined[:limit]
 
 
@@ -139,12 +179,14 @@ def discover_tmdb_movies(
     min_vote_average: float = 7.2,
     min_vote_count: int = 200,
     limit: int = 6,
+    lang: str = "zh",
 ) -> list[dict]:
     """按类型、避雷类型、语言、评分实时发现全球高分电影或电视剧（media_type: 'movie' | 'tv' | 'both'）"""
     headers = _get_headers()
     if not headers:
         return []
 
+    tmdb_lang = "en-US" if lang == "en" else "zh-CN"
     types_to_query = ["movie", "tv"] if media_type == "both" else [media_type]
     all_items: list[dict] = []
 
@@ -154,7 +196,7 @@ def discover_tmdb_movies(
         v_count = min(min_vote_count, 100) if mtype == "tv" else min_vote_count
 
         params: dict[str, str | int | float] = {
-            "language": "zh-CN",
+            "language": tmdb_lang,
             "sort_by": "vote_average.desc",
             "vote_count.gte": v_count,
             "vote_average.gte": min_vote_average,
@@ -189,7 +231,7 @@ def discover_tmdb_movies(
                 resp.raise_for_status()
                 results = resp.json().get("results") or []
             per_limit = max(3, limit // len(types_to_query)) if media_type == "both" else limit
-            all_items.extend(_format_media_item(r, media_type=mtype) for r in results[:per_limit])
+            all_items.extend(_format_media_item(r, media_type=mtype, lang=lang) for r in results[:per_limit])
         except Exception as e:
             print(f"⚠️ [TMDB 实时发现/{mtype}] 筛选失败: {e}")
 

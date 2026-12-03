@@ -26,8 +26,8 @@ llm_client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
 @observe(as_type="generation", name="gemini-llm")
 def call_llm(prompt: str) -> str:
-    """统一封装大模型调用（已接入 Langfuse 自动追踪 + 429 限速自动重试）"""
-    for attempt in range(1, 5):
+    """统一封装大模型调用（已接入 Langfuse 自动追踪 + 429/503 自动重试）"""
+    for attempt in range(1, 6):
         try:
             resp = llm_client.models.generate_content(model=LLM_MODEL, contents=prompt)
             return (resp.text or "").strip()
@@ -35,11 +35,15 @@ def call_llm(prompt: str) -> str:
             if "429" in str(e) or "RESOURCE_EXHAUSTED" in str(e):
                 m = re.search(r"retry in (\d+(?:\.\d+)?)s", str(e), re.IGNORECASE)
                 wait_sec = int(float(m.group(1))) + 3 if m else 15
-                print(f"   ⏳ Gemini 免费版触发 15 RPM 限速（第 {attempt}/4 次），等待 {wait_sec}s 自动重试...")
+                print(f"   ⏳ Gemini 免费版触发 15 RPM 限速（第 {attempt}/5 次），等待 {wait_sec}s 自动重试...")
                 time.sleep(wait_sec)
             else:
                 raise
-    raise RuntimeError("Gemini API 连续 4 次触发 429 限速，请稍后再试。")
+        except genai_errors.ServerError as e:
+            wait_sec = min(4 * attempt, 16)
+            print(f"   ⏳ Gemini 服务暂时繁忙 ({e})，第 {attempt}/5 次重试，等待 {wait_sec}s...")
+            time.sleep(wait_sec)
+    raise RuntimeError("Gemini API 连续多次触发限速或服务繁忙，请稍后再试。")
 
 
 def get_langfuse_callbacks() -> list:
@@ -82,7 +86,11 @@ EN_TO_ZH_TITLE = {
 
 def _lang_instruction(lang: str) -> str:
     if lang == "en":
-        return "Language requirement: Respond strictly in natural, fluent English."
+        return (
+            "Language requirement: Respond strictly in natural, fluent English. "
+            "When citing a movie or TV title, always format it with the English title inside 《》 "
+            "followed by the Chinese title in parentheses, e.g., 《Hacksaw Ridge》 (血战钢锯岭)."
+        )
     return "语言要求：请使用自然流畅的中文回复。"
 
 
@@ -209,7 +217,7 @@ def build_cine_graph(engine: CineSearchEngine, db_path: str = "data/memory.db"):
         # 情况 1：识别出是本地精确字幕库以外的全球作品 -> 尝试“边聊边学”自动下载字幕热入库！
         if identified and identified not in local_titles:
             print(f"🌍 [台词 Agent] 识别为库外作品《{identified}》，查询 TMDB 并尝试“边聊边学”...")
-            live_cards = search_tmdb_by_title(identified, media_type="both", limit=2)
+            live_cards = search_tmdb_by_title(identified, media_type="both", limit=2, lang=lang)
 
             if live_cards and is_opensubtitles_configured():
                 top_card = live_cards[0]
@@ -253,8 +261,10 @@ TMDB 全球实时档案：
         # 情况 2：命中本地精确字幕库（包含刚刚“边聊边学”热入库的新片！）
         print(f"🔎 [台词 Agent] 查询改写: '{rewritten}'（已启用本地检索层防剧透硬过滤）")
         hits = engine.search_subtitles(rewritten, top_k=5, watched_progress=progress)
+        lang = state.get("language", "zh")
         evidence_text = "\n".join(
-            f"{i}. 《{h['title_zh']}》 {h['start_time']} ~ {h['end_time']} | 台词: {h['text']}"
+            f"{i}. {'《' + h.get('title_en', h['title_zh']) + '》 (' + h['title_zh'] + ')' if lang == 'en' else '《' + h['title_zh'] + '》 (' + h.get('title_en', '') + ')'} "
+            f"{h['start_time']} ~ {h['end_time']} | 台词: {h['text']}"
             for i, h in enumerate(hits, start=1)
         )
         learned_note = (
@@ -263,9 +273,14 @@ TMDB 全球实时档案：
             else ""
         )
 
+        title_format_rule = (
+            "《English Title》 (中文片名)（例如 《Hacksaw Ridge》 (血战钢锯岭)）"
+            if lang == "en"
+            else "《中文片名》 (English Title)"
+        )
         answer_prompt = f"""你是专业的“台词与情节溯源 Agent”。
 请先判断下方的本地字幕证据是否真正命中了用户要找的台词：
-- 如果确实命中：明确写出《中文片名》、精准时间段（HH:MM:SS ~ HH:MM:SS）、原台词与情节解释。{learned_note}
+- 如果确实命中：明确写出片名（格式：{title_format_rule}）、精准时间段（HH:MM:SS ~ HH:MM:SS）、原台词与情节解释。{learned_note}
 - 如果本地字幕证据只是碰巧包含个别相同单词、与用户想找的台词毫无关系：切勿硬往本地电影上凑！请直接用你的全球影视/动漫知识告知真实出处（并诚实说明本地暂无精确秒级时间轴，勿编造时间戳）。
 重要防剧透规则：用户当前的进度锁为 {lock_hint}，严禁透露超出进度的后续剧情！
 {lang_rule}
@@ -309,6 +324,7 @@ TMDB 全球实时档案：
         plan = extract_json(call_llm(plan_prompt))
 
         global_candidates: list[dict] = []
+        lang = state.get("language", "zh")
         if plan.get("need_global", True):
             m_type = str(plan.get("media_type") or "both").strip().lower()
             if m_type not in ("movie", "tv", "both"):
@@ -317,7 +333,7 @@ TMDB 全球实时档案：
             s_title = str(plan.get("search_title") or "").strip()
             if s_title:
                 print(f"🌍 [TMDB 实时搜索] 按名称搜索全球片库 ({m_type}): '{s_title}'")
-                global_candidates.extend(search_tmdb_by_title(s_title, media_type=m_type, limit=4))
+                global_candidates.extend(search_tmdb_by_title(s_title, media_type=m_type, limit=4, lang=lang))
 
             with_g = [int(x) for x in (plan.get("with_genres") or []) if str(x).isdigit()]
             without_g = [int(x) for x in (plan.get("without_genres") or []) if str(x).isdigit()]
@@ -333,6 +349,7 @@ TMDB 全球实时档案：
                         original_language=orig_lang or None,
                         media_type=m_type,
                         limit=5,
+                        lang=lang,
                     )
                 )
 
@@ -383,7 +400,8 @@ TMDB 全球实时档案：
         )
         target_title = call_llm(title_prompt).strip().strip("《》\"' ")
 
-        live_movies = search_tmdb_by_title(target_title, media_type="both", limit=2) if target_title else []
+        lang = state.get("language", "zh")
+        live_movies = search_tmdb_by_title(target_title, media_type="both", limit=2, lang=lang) if target_title else []
         local_movies = engine.search_movies_by_vibe(state["user_query"], top_k=2)
         for m in local_movies:
             m["source"] = "local"
