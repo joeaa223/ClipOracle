@@ -424,12 +424,15 @@ TMDB 全球实时档案：
         sub_ctx = "\n".join(f"- 《{s['title_zh']}》 {s['start_time']}: {s['text']}" for s in subs)
 
         lang_rule = _lang_instruction(state.get("language", "zh"))
-        answer_prompt = f"""你是专业的“复杂时间线与彩蛋解析 Agent”，支持解析全球任意电影的设定、时间线、人物关系与结局隐喻。
-重要防剧透规则：用户当前的观影进度锁为 {lock_hint}。对于上了锁的电影，严禁剧透超过该时间点的任何情节或结局！
+        answer_prompt = f"""你是专业的“复杂时间线与彩蛋解析 Agent”，支持解析全球任意电影或剧集的设定、时间线、人物关系与结局隐喻。
+重要防剧透规则：用户当前的观影进度锁为 {lock_hint}。对于上了锁的作品，严禁剧透超过该时间点的任何情节或结局！
+可视化图表要求：当用户询问人物关系、时间线、层级结构或剧情因果时，请在回答末尾附带 **1 个** 标准 Mermaid 流程图（用 ```mermaid 和 ``` 包裹）：
+- 仅使用 `flowchart TD` 或 `flowchart LR`；
+- 所有节点文本必须用英文双引号包起来（例如 `A["柯布 (Cobb)"] -->|"梦境第1层"| B["阿瑟 (Arthur)"]`），禁止在节点内使用 HTML 标签或嵌套双引号。
 {lang_rule}
 
 用户提问：{state['user_query']}
-相关电影档案：
+相关影视档案：
 {movie_ctx}
 安全范围内的本地台词线索（如该片非本地字幕库影片，请勿编造精确时间戳）：
 {sub_ctx}"""

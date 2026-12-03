@@ -1,11 +1,13 @@
 import html
 import os
+import re
 import sys
 import time
 import uuid
 from pathlib import Path
 
 import streamlit as st
+import streamlit.components.v1 as components
 from dotenv import load_dotenv
 from langfuse import get_client
 
@@ -423,6 +425,67 @@ def render_evidence_cards(evidence: list[dict], lang: str):
                 )
 
 
+def render_answer_with_mermaid(answer: str, lang: str):
+    """渲染文本回复，并自动提取其中的 ```mermaid``` 代码块渲染为影院风交互流程图"""
+    pattern = re.compile(r"```mermaid\s*\n(.*?)```", re.DOTALL | re.IGNORECASE)
+    diagrams = [m.strip() for m in pattern.findall(answer) if m.strip()]
+    clean_text = pattern.sub("", answer).strip()
+
+    if clean_text:
+        st.markdown(clean_text)
+
+    if diagrams:
+        title = "🧩 Visual Timeline & Relationship Map" if lang == "en" else "🧩 可视化时间线 / 人物关系图"
+        with st.expander(title, expanded=True):
+            for idx, code in enumerate(diagrams):
+                div_id = f"mermaid_{uuid.uuid4().hex[:8]}_{idx}"
+                safe_code = html.escape(code)
+                mermaid_html = f"""
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <meta charset="utf-8" />
+                    <style>
+                        body {{
+                            margin: 0;
+                            padding: 12px;
+                            background: #0F1522;
+                            color: #EAEFF7;
+                            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+                            display: flex;
+                            justify-content: center;
+                        }}
+                        .mermaid {{
+                            width: 100%;
+                            text-align: center;
+                        }}
+                    </style>
+                </head>
+                <body>
+                    <pre class="mermaid" id="{div_id}">{safe_code}</pre>
+                    <script type="module">
+                        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+                        mermaid.initialize({{
+                            startOnLoad: true,
+                            theme: 'dark',
+                            securityLevel: 'loose',
+                            themeVariables: {{
+                                primaryColor: '#1E293B',
+                                primaryTextColor: '#F8FAFC',
+                                primaryBorderColor: '#F5B041',
+                                lineColor: '#60A5FA',
+                                secondaryColor: '#131926',
+                                tertiaryColor: '#0B0F17',
+                                edgeLabelBackground: '#131926'
+                            }}
+                        }});
+                    </script>
+                </body>
+                </html>
+                """
+                components.html(mermaid_html, height=400, scrolling=True)
+
+
 def render_meta_bar(meta: dict, lang: str):
     """渲染当前回复的 Agent 路由标签、护栏审核状态与耗时"""
     t = I18N[lang]
@@ -680,7 +743,10 @@ def main():
         with st.chat_message(msg["role"], avatar=avatar):
             if msg["role"] == "assistant" and msg.get("meta"):
                 render_meta_bar(msg["meta"], lang)
-            st.markdown(msg["content"])
+            if msg["role"] == "assistant":
+                render_answer_with_mermaid(msg["content"], lang)
+            else:
+                st.markdown(msg["content"])
             if msg["role"] == "assistant" and msg.get("evidence"):
                 render_evidence_cards(msg["evidence"], lang)
 
@@ -729,7 +795,7 @@ def main():
             }
 
             render_meta_bar(meta, lang)
-            st.markdown(answer)
+            render_answer_with_mermaid(answer, lang)
             render_evidence_cards(evidence, lang)
 
             st.session_state.messages.append(
