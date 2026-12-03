@@ -1,0 +1,12 @@
+requests
+python-dotenv
+google-genai
+qdrant-client
+rank-bm25
+jieba
+flashrank
+fastembed
+langgraph
+langgraph-checkpoint-sqlite
+langfuse
+streamlit

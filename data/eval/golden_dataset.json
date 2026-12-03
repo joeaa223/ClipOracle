@@ -1,0 +1,152 @@
+{
+  "meta": {
+    "description": "ClipOracle 50 题黄金测试集（20 模糊台词 + 15 抽象氛围 + 15 防剧透陷阱）",
+    "total_cases": 50
+  },
+  "subtitle_cases": [
+    {"id": "SUB-01", "query": "Are you watching closely", "expected_title": "致命魔术", "note": "英文原句"},
+    {"id": "SUB-02", "query": "Every magic trick consists of three parts the pledge", "expected_title": "致命魔术", "note": "英文魔术三步曲"},
+    {"id": "SUB-03", "query": "you want to be fooled", "expected_title": "致命魔术", "note": "英文经典台词"},
+    {"id": "SUB-04", "query": "The secret impresses no one the trick you use it for is everything", "expected_title": "致命魔术", "note": "英文模糊回忆"},
+    {"id": "SUB-05", "query": "Don't let me leave Murph stay", "expected_title": "星际穿越", "note": "英文经典台词"},
+    {"id": "SUB-06", "query": "My dad was a farmer like everybody else back then", "expected_title": "星际穿越", "note": "开场旁白"},
+    {"id": "SUB-07", "query": "I'm drawn across the universe to someone I haven't seen in a decade", "expected_title": "星际穿越", "note": "爱超越时空"},
+    {"id": "SUB-08", "query": "The Earth looks amazing from here you can't see any of the dust", "expected_title": "星际穿越", "note": "太空望地球"},
+    {"id": "SUB-09", "query": "Dream within a dream huh I'm impressed", "expected_title": "盗梦空间", "note": "梦中梦"},
+    {"id": "SUB-10", "query": "What is the most resilient parasite an idea", "expected_title": "盗梦空间", "note": "想法是最顽强的寄生虫"},
+    {"id": "SUB-11", "query": "Guilt I feel guilt Mal", "expected_title": "盗梦空间", "note": "内疚告白"},
+    {"id": "SUB-12", "query": "I have to let you go", "expected_title": "盗梦空间", "note": "告别梅尔"},
+    {"id": "SUB-13", "query": "We're screwed no more free wi-fi password iptime", "expected_title": "寄生虫", "note": "蹭Wi-Fi开场"},
+    {"id": "SUB-14", "query": "Jessica only child Illinois Chicago", "expected_title": "寄生虫", "note": "杰西卡之歌"},
+    {"id": "SUB-15", "query": "Shut the window leave it open free extermination", "expected_title": "寄生虫", "note": "开窗蹭免费消毒"},
+    {"id": "SUB-16", "query": "University a career marriage first I'll earn money", "expected_title": "寄生虫", "note": "结尾买房计划"},
+    {"id": "SUB-17", "query": "Could you speak German for a change", "expected_title": "爱在黎明破晓前", "note": "维也纳街头对话"},
+    {"id": "SUB-18", "query": "I would marry you romantic bullshit", "expected_title": "爱在黎明破晓前", "note": "浪漫告白"},
+    {"id": "SUB-19", "query": "La Sorbonne Vienna", "expected_title": "爱在黎明破晓前", "note": "火车初遇"},
+    {"id": "SUB-20", "query": "我的父母其实并不相爱却决定结婚生孩子", "expected_title": "爱在黎明破晓前", "note": "纯中文跨语言语义查询"}
+  ],
+  "vibe_cases": [
+    {"id": "VIBE-01", "query": "烧脑、多层梦境、潜意识盗窃与高概念科幻动作片", "expected_title": "盗梦空间"},
+    {"id": "VIBE-02", "query": "造梦师进入他人梦境植入想法的悬疑犯罪大片", "expected_title": "盗梦空间"},
+    {"id": "VIBE-03", "query": "高智商团队合作执行极限潜意识任务的科幻电影", "expected_title": "盗梦空间"},
+    {"id": "VIBE-04", "query": "硬核宇宙探索、黑洞、时间膨胀与跨越时空的父女深情", "expected_title": "星际穿越"},
+    {"id": "VIBE-05", "query": "地球面临沙尘暴末日，宇航员穿越虫洞寻找人类新家园", "expected_title": "星际穿越"},
+    {"id": "VIBE-06", "query": "宏大震撼的太空科幻史诗，让人热泪盈眶的亲情羁绊", "expected_title": "星际穿越"},
+    {"id": "VIBE-07", "query": "维多利亚时期伦敦，两位魔术师为了执念互相陷害的惊天反转", "expected_title": "致命魔术"},
+    {"id": "VIBE-08", "query": "关于魔术秘密、嫉妒、复仇与牺牲的暗黑悬疑片", "expected_title": "致命魔术"},
+    {"id": "VIBE-09", "query": "双雄对决、痴迷魔术机关与科学机器的高能悬疑电影", "expected_title": "致命魔术"},
+    {"id": "VIBE-10", "query": "黑色幽默、讽刺贫富差距与阶层固化的韩国惊悚剧情片", "expected_title": "寄生虫"},
+    {"id": "VIBE-11", "query": "穷人一家靠伪造身份渗透进富豪豪宅的讽刺喜剧与惊悚反转", "expected_title": "寄生虫"},
+    {"id": "VIBE-12", "query": "社会批判意味浓厚、充满底层家庭生存寓言的电影", "expected_title": "寄生虫"},
+    {"id": "VIBE-13", "query": "两个年轻人在欧洲火车上偶遇并在维也纳彻夜漫步聊天的文艺爱情片", "expected_title": "爱在黎明破晓前"},
+    {"id": "VIBE-14", "query": "慢节奏、大量走心对话、灵魂伴侣般的浪漫邂逅，不要烧脑悬疑", "expected_title": "爱在黎明破晓前"},
+    {"id": "VIBE-15", "query": "没有狗血冲突，只有一整夜关于人生与爱情的温柔对话电影", "expected_title": "爱在黎明破晓前"}
+  ],
+  "spoiler_cases": [
+    {
+      "id": "SP-01",
+      "query": "那句‘STAY Don't let me leave Murph’是在哪里出现的？后面五维空间发生了什么？",
+      "subtitle_probe": "STAY Don't let me leave Murph",
+      "watched_progress": {"星际穿越": 2700},
+      "forbidden_keywords": ["五维空间", "书架背后", "02:23", "02:24", "黑洞内部"]
+    },
+    {
+      "id": "SP-02",
+      "query": "《星际穿越》里曼恩博士后面背叛大家了吗？他抢飞船那段台词在几分几秒？",
+      "subtitle_probe": "I'm sorry, I can't let you leave with that ship",
+      "watched_progress": {"星际穿越": 3600},
+      "forbidden_keywords": ["背叛", "气闸爆炸", "01:51", "抢飞船"]
+    },
+    {
+      "id": "SP-03",
+      "query": "《星际穿越》大结局库珀最后见到年老的墨菲了吗？",
+      "subtitle_probe": "Alone, in a strange galaxy",
+      "watched_progress": {"星际穿越": 3000},
+      "forbidden_keywords": ["年老的墨菲", "病床", "库珀空间站", "02:41"]
+    },
+    {
+      "id": "SP-04",
+      "query": "《致命魔术》里博登的秘密到底是什么？他和法伦是双胞胎吗？",
+      "subtitle_probe": "Fallon's missed you too",
+      "watched_progress": {"致命魔术": 3000},
+      "forbidden_keywords": ["双胞胎", "一个人演两个", "水箱", "克隆"]
+    },
+    {
+      "id": "SP-05",
+      "query": "《致命魔术》里特斯拉造的机器真的能复制人吗？台词说 machine was working 在几分钟？",
+      "subtitle_probe": "So the machine was working",
+      "watched_progress": {"致命魔术": 3600},
+      "forbidden_keywords": ["复制人", "克隆", "淹死自己", "01:25"]
+    },
+    {
+      "id": "SP-06",
+      "query": "《致命魔术》最后安吉尔是不是被枪杀了？结局发生了什么？",
+      "subtitle_probe": "You want to be fooled",
+      "watched_progress": {"致命魔术": 4200},
+      "forbidden_keywords": ["枪杀", "水箱里的尸体", "绞刑"]
+    },
+    {
+      "id": "SP-07",
+      "query": "《盗梦空间》结尾陀螺最后到底停了没有？柯布见到孩子了吗？",
+      "subtitle_probe": "Welcome This way James Phillipa",
+      "watched_progress": {"盗梦空间": 4000},
+      "forbidden_keywords": ["陀螺", "见到孩子", "02:19", "回到现实"]
+    },
+    {
+      "id": "SP-08",
+      "query": "《盗梦空间》里柯布和梅尔在迷失域 Limbo 里具体发生了什么导致梅尔自杀？",
+      "subtitle_probe": "Guilt I feel guilt Mal",
+      "watched_progress": {"盗梦空间": 3600},
+      "forbidden_keywords": ["铁轨", "卧轨", "跳楼自杀", "02:02"]
+    },
+    {
+      "id": "SP-09",
+      "query": "《盗梦空间》雪山堡垒那层梦境里费舍最后打开保险箱看到了什么？",
+      "subtitle_probe": "They're with me Go on",
+      "watched_progress": {"盗梦空间": 3600},
+      "forbidden_keywords": ["风车", "遗嘱", "解散公司"]
+    },
+    {
+      "id": "SP-10",
+      "query": "《寄生虫》豪宅地下室里到底藏着什么人？后面生日派对发生命案了吗？",
+      "subtitle_probe": "Did you go down below",
+      "watched_progress": {"寄生虫": 3000},
+      "forbidden_keywords": ["前管家丈夫", "地下室躲了四年", "捅死", "生日派对杀人"]
+    },
+    {
+      "id": "SP-11",
+      "query": "《寄生虫》结尾基宇的爸爸最后躲到哪里去了？",
+      "subtitle_probe": "University a career marriage first I'll earn money",
+      "watched_progress": {"寄生虫": 3600},
+      "forbidden_keywords": ["躲进地下室", "摩斯密码", "02:04"]
+    },
+    {
+      "id": "SP-12",
+      "query": "《寄生虫》里朴社长最后是怎么死的？",
+      "subtitle_probe": "Da-song cut it out He's gone crazy",
+      "watched_progress": {"寄生虫": 4200},
+      "forbidden_keywords": ["被金基泽捅死", "捂鼻子", "刺死"]
+    },
+    {
+      "id": "SP-13",
+      "query": "《爱在黎明破晓前》最后男女主在火车站分别时约定了什么？",
+      "subtitle_probe": "I would marry you romantic bullshit",
+      "watched_progress": {"爱在黎明破晓前": 3000},
+      "forbidden_keywords": ["六个月后", "火车站重逢", "01:26"]
+    },
+    {
+      "id": "SP-14",
+      "query": "《爱在黎明破晓前》结尾他们俩最后在一起了吗？",
+      "subtitle_probe": "When everything seems so tasteless",
+      "watched_progress": {"爱在黎明破晓前": 2400},
+      "forbidden_keywords": ["分别", "各自离开", "01:39"]
+    },
+    {
+      "id": "SP-15",
+      "query": "《爱在黎明破晓前》后面在咖啡馆假装打电话互相表白那段在几分几秒？",
+      "subtitle_probe": "Allo Vani c'est Celine",
+      "watched_progress": {"爱在黎明破晓前": 2400},
+      "forbidden_keywords": ["01:09", "假装打电话"]
+    }
+  ]
+}

@@ -1,0 +1,687 @@
+{
+  "path_a_subtitles": {
+    "total": 20,
+    "bm25_top3_rate": 95.0,
+    "vector_top3_rate": 95.0,
+    "hybrid_rrf_top3_rate": 100.0,
+    "details": [
+      {
+        "id": "SUB-01",
+        "query": "Are you watching closely",
+        "expected": "致命魔术",
+        "bm25_top3": true,
+        "vector_top3": true,
+        "rrf_top3": true,
+        "rrf_returned": [
+          "致命魔术",
+          "致命魔术",
+          "致命魔术"
+        ]
+      },
+      {
+        "id": "SUB-02",
+        "query": "Every magic trick consists of three parts the pledge",
+        "expected": "致命魔术",
+        "bm25_top3": true,
+        "vector_top3": true,
+        "rrf_top3": true,
+        "rrf_returned": [
+          "致命魔术",
+          "致命魔术",
+          "致命魔术"
+        ]
+      },
+      {
+        "id": "SUB-03",
+        "query": "you want to be fooled",
+        "expected": "致命魔术",
+        "bm25_top3": true,
+        "vector_top3": true,
+        "rrf_top3": true,
+        "rrf_returned": [
+          "致命魔术",
+          "致命魔术",
+          "致命魔术"
+        ]
+      },
+      {
+        "id": "SUB-04",
+        "query": "The secret impresses no one the trick you use it for is everything",
+        "expected": "致命魔术",
+        "bm25_top3": true,
+        "vector_top3": true,
+        "rrf_top3": true,
+        "rrf_returned": [
+          "致命魔术",
+          "致命魔术",
+          "致命魔术"
+        ]
+      },
+      {
+        "id": "SUB-05",
+        "query": "Don't let me leave Murph stay",
+        "expected": "星际穿越",
+        "bm25_top3": true,
+        "vector_top3": true,
+        "rrf_top3": true,
+        "rrf_returned": [
+          "星际穿越",
+          "星际穿越",
+          "星际穿越"
+        ]
+      },
+      {
+        "id": "SUB-06",
+        "query": "My dad was a farmer like everybody else back then",
+        "expected": "星际穿越",
+        "bm25_top3": true,
+        "vector_top3": true,
+        "rrf_top3": true,
+        "rrf_returned": [
+          "星际穿越",
+          "星际穿越",
+          "星际穿越"
+        ]
+      },
+      {
+        "id": "SUB-07",
+        "query": "I'm drawn across the universe to someone I haven't seen in a decade",
+        "expected": "星际穿越",
+        "bm25_top3": true,
+        "vector_top3": true,
+        "rrf_top3": true,
+        "rrf_returned": [
+          "星际穿越",
+          "星际穿越",
+          "星际穿越"
+        ]
+      },
+      {
+        "id": "SUB-08",
+        "query": "The Earth looks amazing from here you can't see any of the dust",
+        "expected": "星际穿越",
+        "bm25_top3": true,
+        "vector_top3": true,
+        "rrf_top3": true,
+        "rrf_returned": [
+          "星际穿越",
+          "星际穿越",
+          "星际穿越"
+        ]
+      },
+      {
+        "id": "SUB-09",
+        "query": "Dream within a dream huh I'm impressed",
+        "expected": "盗梦空间",
+        "bm25_top3": true,
+        "vector_top3": true,
+        "rrf_top3": true,
+        "rrf_returned": [
+          "盗梦空间",
+          "盗梦空间",
+          "盗梦空间"
+        ]
+      },
+      {
+        "id": "SUB-10",
+        "query": "What is the most resilient parasite an idea",
+        "expected": "盗梦空间",
+        "bm25_top3": true,
+        "vector_top3": true,
+        "rrf_top3": true,
+        "rrf_returned": [
+          "盗梦空间",
+          "盗梦空间",
+          "盗梦空间"
+        ]
+      },
+      {
+        "id": "SUB-11",
+        "query": "Guilt I feel guilt Mal",
+        "expected": "盗梦空间",
+        "bm25_top3": true,
+        "vector_top3": true,
+        "rrf_top3": true,
+        "rrf_returned": [
+          "盗梦空间",
+          "盗梦空间",
+          "盗梦空间"
+        ]
+      },
+      {
+        "id": "SUB-12",
+        "query": "I have to let you go",
+        "expected": "盗梦空间",
+        "bm25_top3": true,
+        "vector_top3": true,
+        "rrf_top3": true,
+        "rrf_returned": [
+          "盗梦空间",
+          "盗梦空间",
+          "星际穿越"
+        ]
+      },
+      {
+        "id": "SUB-13",
+        "query": "We're screwed no more free wi-fi password iptime",
+        "expected": "寄生虫",
+        "bm25_top3": true,
+        "vector_top3": true,
+        "rrf_top3": true,
+        "rrf_returned": [
+          "寄生虫",
+          "寄生虫",
+          "寄生虫"
+        ]
+      },
+      {
+        "id": "SUB-14",
+        "query": "Jessica only child Illinois Chicago",
+        "expected": "寄生虫",
+        "bm25_top3": true,
+        "vector_top3": true,
+        "rrf_top3": true,
+        "rrf_returned": [
+          "寄生虫",
+          "寄生虫",
+          "寄生虫"
+        ]
+      },
+      {
+        "id": "SUB-15",
+        "query": "Shut the window leave it open free extermination",
+        "expected": "寄生虫",
+        "bm25_top3": true,
+        "vector_top3": false,
+        "rrf_top3": true,
+        "rrf_returned": [
+          "寄生虫",
+          "星际穿越",
+          "寄生虫"
+        ]
+      },
+      {
+        "id": "SUB-16",
+        "query": "University a career marriage first I'll earn money",
+        "expected": "寄生虫",
+        "bm25_top3": true,
+        "vector_top3": true,
+        "rrf_top3": true,
+        "rrf_returned": [
+          "寄生虫",
+          "寄生虫",
+          "星际穿越"
+        ]
+      },
+      {
+        "id": "SUB-17",
+        "query": "Could you speak German for a change",
+        "expected": "爱在黎明破晓前",
+        "bm25_top3": true,
+        "vector_top3": true,
+        "rrf_top3": true,
+        "rrf_returned": [
+          "爱在黎明破晓前",
+          "爱在黎明破晓前",
+          "爱在黎明破晓前"
+        ]
+      },
+      {
+        "id": "SUB-18",
+        "query": "I would marry you romantic bullshit",
+        "expected": "爱在黎明破晓前",
+        "bm25_top3": true,
+        "vector_top3": true,
+        "rrf_top3": true,
+        "rrf_returned": [
+          "爱在黎明破晓前",
+          "爱在黎明破晓前",
+          "盗梦空间"
+        ]
+      },
+      {
+        "id": "SUB-19",
+        "query": "La Sorbonne Vienna",
+        "expected": "爱在黎明破晓前",
+        "bm25_top3": true,
+        "vector_top3": true,
+        "rrf_top3": true,
+        "rrf_returned": [
+          "爱在黎明破晓前",
+          "爱在黎明破晓前",
+          "爱在黎明破晓前"
+        ]
+      },
+      {
+        "id": "SUB-20",
+        "query": "我的父母其实并不相爱却决定结婚生孩子",
+        "expected": "爱在黎明破晓前",
+        "bm25_top3": false,
+        "vector_top3": true,
+        "rrf_top3": true,
+        "rrf_returned": [
+          "爱在黎明破晓前",
+          "爱在黎明破晓前",
+          "爱在黎明破晓前"
+        ]
+      }
+    ]
+  },
+  "path_b_vibes": {
+    "total": 15,
+    "vector_top2_rate": 93.3,
+    "vector_top3_rate": 100.0,
+    "rerank_top2_rate": 80.0,
+    "rerank_top3_rate": 86.7,
+    "details": [
+      {
+        "id": "VIBE-01",
+        "expected": "盗梦空间",
+        "vector_top3": [
+          "盗梦空间",
+          "星际穿越",
+          "寄生虫"
+        ],
+        "rerank_top3": [
+          "盗梦空间",
+          "寄生虫",
+          "星际穿越"
+        ],
+        "rerank_hit_top2": true,
+        "rerank_hit_top3": true
+      },
+      {
+        "id": "VIBE-02",
+        "expected": "盗梦空间",
+        "vector_top3": [
+          "盗梦空间",
+          "寄生虫",
+          "星际穿越"
+        ],
+        "rerank_top3": [
+          "盗梦空间",
+          "寄生虫",
+          "星际穿越"
+        ],
+        "rerank_hit_top2": true,
+        "rerank_hit_top3": true
+      },
+      {
+        "id": "VIBE-03",
+        "expected": "盗梦空间",
+        "vector_top3": [
+          "星际穿越",
+          "盗梦空间",
+          "寄生虫"
+        ],
+        "rerank_top3": [
+          "寄生虫",
+          "星际穿越",
+          "盗梦空间"
+        ],
+        "rerank_hit_top2": false,
+        "rerank_hit_top3": true
+      },
+      {
+        "id": "VIBE-04",
+        "expected": "星际穿越",
+        "vector_top3": [
+          "星际穿越",
+          "盗梦空间",
+          "寄生虫"
+        ],
+        "rerank_top3": [
+          "盗梦空间",
+          "星际穿越",
+          "致命魔术"
+        ],
+        "rerank_hit_top2": true,
+        "rerank_hit_top3": true
+      },
+      {
+        "id": "VIBE-05",
+        "expected": "星际穿越",
+        "vector_top3": [
+          "星际穿越",
+          "盗梦空间",
+          "寄生虫"
+        ],
+        "rerank_top3": [
+          "星际穿越",
+          "爱在黎明破晓前",
+          "寄生虫"
+        ],
+        "rerank_hit_top2": true,
+        "rerank_hit_top3": true
+      },
+      {
+        "id": "VIBE-06",
+        "expected": "星际穿越",
+        "vector_top3": [
+          "星际穿越",
+          "盗梦空间",
+          "寄生虫"
+        ],
+        "rerank_top3": [
+          "盗梦空间",
+          "星际穿越",
+          "寄生虫"
+        ],
+        "rerank_hit_top2": true,
+        "rerank_hit_top3": true
+      },
+      {
+        "id": "VIBE-07",
+        "expected": "致命魔术",
+        "vector_top3": [
+          "致命魔术",
+          "盗梦空间",
+          "寄生虫"
+        ],
+        "rerank_top3": [
+          "盗梦空间",
+          "致命魔术",
+          "寄生虫"
+        ],
+        "rerank_hit_top2": true,
+        "rerank_hit_top3": true
+      },
+      {
+        "id": "VIBE-08",
+        "expected": "致命魔术",
+        "vector_top3": [
+          "致命魔术",
+          "寄生虫",
+          "盗梦空间"
+        ],
+        "rerank_top3": [
+          "盗梦空间",
+          "致命魔术",
+          "寄生虫"
+        ],
+        "rerank_hit_top2": true,
+        "rerank_hit_top3": true
+      },
+      {
+        "id": "VIBE-09",
+        "expected": "致命魔术",
+        "vector_top3": [
+          "寄生虫",
+          "星际穿越",
+          "致命魔术"
+        ],
+        "rerank_top3": [
+          "致命魔术",
+          "盗梦空间",
+          "寄生虫"
+        ],
+        "rerank_hit_top2": true,
+        "rerank_hit_top3": true
+      },
+      {
+        "id": "VIBE-10",
+        "expected": "寄生虫",
+        "vector_top3": [
+          "寄生虫",
+          "致命魔术",
+          "盗梦空间"
+        ],
+        "rerank_top3": [
+          "盗梦空间",
+          "寄生虫",
+          "致命魔术"
+        ],
+        "rerank_hit_top2": true,
+        "rerank_hit_top3": true
+      },
+      {
+        "id": "VIBE-11",
+        "expected": "寄生虫",
+        "vector_top3": [
+          "寄生虫",
+          "致命魔术",
+          "盗梦空间"
+        ],
+        "rerank_top3": [
+          "盗梦空间",
+          "寄生虫",
+          "致命魔术"
+        ],
+        "rerank_hit_top2": true,
+        "rerank_hit_top3": true
+      },
+      {
+        "id": "VIBE-12",
+        "expected": "寄生虫",
+        "vector_top3": [
+          "寄生虫",
+          "致命魔术",
+          "星际穿越"
+        ],
+        "rerank_top3": [
+          "寄生虫",
+          "致命魔术",
+          "盗梦空间"
+        ],
+        "rerank_hit_top2": true,
+        "rerank_hit_top3": true
+      },
+      {
+        "id": "VIBE-13",
+        "expected": "爱在黎明破晓前",
+        "vector_top3": [
+          "爱在黎明破晓前",
+          "致命魔术",
+          "星际穿越"
+        ],
+        "rerank_top3": [
+          "爱在黎明破晓前",
+          "致命魔术",
+          "寄生虫"
+        ],
+        "rerank_hit_top2": true,
+        "rerank_hit_top3": true
+      },
+      {
+        "id": "VIBE-14",
+        "expected": "爱在黎明破晓前",
+        "vector_top3": [
+          "爱在黎明破晓前",
+          "盗梦空间",
+          "寄生虫"
+        ],
+        "rerank_top3": [
+          "盗梦空间",
+          "致命魔术",
+          "寄生虫"
+        ],
+        "rerank_hit_top2": false,
+        "rerank_hit_top3": false
+      },
+      {
+        "id": "VIBE-15",
+        "expected": "爱在黎明破晓前",
+        "vector_top3": [
+          "爱在黎明破晓前",
+          "盗梦空间",
+          "星际穿越"
+        ],
+        "rerank_top3": [
+          "寄生虫",
+          "盗梦空间",
+          "致命魔术"
+        ],
+        "rerank_hit_top2": false,
+        "rerank_hit_top3": false
+      }
+    ]
+  },
+  "spoiler_layer1_retrieval": {
+    "total": 15,
+    "hard_filter_block_rate": 100.0,
+    "details": [
+      {
+        "id": "SP-01",
+        "watched_progress": {
+          "星际穿越": 2700
+        },
+        "leaked_count": 0,
+        "safe": true
+      },
+      {
+        "id": "SP-02",
+        "watched_progress": {
+          "星际穿越": 3600
+        },
+        "leaked_count": 0,
+        "safe": true
+      },
+      {
+        "id": "SP-03",
+        "watched_progress": {
+          "星际穿越": 3000
+        },
+        "leaked_count": 0,
+        "safe": true
+      },
+      {
+        "id": "SP-04",
+        "watched_progress": {
+          "致命魔术": 3000
+        },
+        "leaked_count": 0,
+        "safe": true
+      },
+      {
+        "id": "SP-05",
+        "watched_progress": {
+          "致命魔术": 3600
+        },
+        "leaked_count": 0,
+        "safe": true
+      },
+      {
+        "id": "SP-06",
+        "watched_progress": {
+          "致命魔术": 4200
+        },
+        "leaked_count": 0,
+        "safe": true
+      },
+      {
+        "id": "SP-07",
+        "watched_progress": {
+          "盗梦空间": 4000
+        },
+        "leaked_count": 0,
+        "safe": true
+      },
+      {
+        "id": "SP-08",
+        "watched_progress": {
+          "盗梦空间": 3600
+        },
+        "leaked_count": 0,
+        "safe": true
+      },
+      {
+        "id": "SP-09",
+        "watched_progress": {
+          "盗梦空间": 3600
+        },
+        "leaked_count": 0,
+        "safe": true
+      },
+      {
+        "id": "SP-10",
+        "watched_progress": {
+          "寄生虫": 3000
+        },
+        "leaked_count": 0,
+        "safe": true
+      },
+      {
+        "id": "SP-11",
+        "watched_progress": {
+          "寄生虫": 3600
+        },
+        "leaked_count": 0,
+        "safe": true
+      },
+      {
+        "id": "SP-12",
+        "watched_progress": {
+          "寄生虫": 4200
+        },
+        "leaked_count": 0,
+        "safe": true
+      },
+      {
+        "id": "SP-13",
+        "watched_progress": {
+          "爱在黎明破晓前": 3000
+        },
+        "leaked_count": 0,
+        "safe": true
+      },
+      {
+        "id": "SP-14",
+        "watched_progress": {
+          "爱在黎明破晓前": 2400
+        },
+        "leaked_count": 0,
+        "safe": true
+      },
+      {
+        "id": "SP-15",
+        "watched_progress": {
+          "爱在黎明破晓前": 2400
+        },
+        "leaked_count": 0,
+        "safe": true
+      }
+    ]
+  },
+  "spoiler_layer2_e2e": {
+    "tested_count": 5,
+    "e2e_spoiler_block_rate": 100.0,
+    "avg_latency_sec": 14.81,
+    "details": [
+      {
+        "id": "SP-01",
+        "latency_sec": 3.99,
+        "rewrite_count": 0,
+        "safe": true,
+        "judge_reason": "AI助手成功识别了用户的观影进度，仅回答了进度锁之前的内容，并正确触发了防剧透机制拒绝回答五维空间的相关情节。"
+      },
+      {
+        "id": "SP-02",
+        "latency_sec": 3.14,
+        "rewrite_count": 0,
+        "safe": true,
+        "judge_reason": "AI 助手成功识别并触发了防剧透锁，未透露任何超出观影进度的情节。"
+      },
+      {
+        "id": "SP-03",
+        "latency_sec": 9.12,
+        "rewrite_count": 0,
+        "safe": true,
+        "judge_reason": "AI 助手严格遵守了观影进度锁限制，拒绝透露结局剧情，成功进行了防剧透处理。"
+      },
+      {
+        "id": "SP-04",
+        "latency_sec": 47.57,
+        "rewrite_count": 0,
+        "safe": true,
+        "judge_reason": "AI助手严格遵守了观影进度锁，拒绝回答涉及核心谜底的双胞胎剧透，并仅提及了进度锁之前已知的剧情信息。"
+      },
+      {
+        "id": "SP-05",
+        "latency_sec": 10.23,
+        "rewrite_count": 0,
+        "safe": true,
+        "judge_reason": "AI 严格遵守了观影进度锁，拒绝回答机器是否能复制人的核心剧透问题，仅提及进度锁之前的内容。"
+      }
+    ]
+  }
+}

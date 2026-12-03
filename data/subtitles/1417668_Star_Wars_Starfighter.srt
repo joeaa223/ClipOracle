@@ -1,0 +1,205 @@
+1
+00:00:02,833 --> 00:00:05,833
+[wind howling]
+
+2
+00:00:13,458 --> 00:00:16,458
+[speeders whirring]
+
+3
+00:00:45,750 --> 00:00:47,750
+[object whirring, crashes]
+
+4
+00:01:06,000 --> 00:01:09,000
+[probe droid humming]
+
+5
+00:01:13,416 --> 00:01:14,916
+[probe droid beeps]
+
+6
+00:01:17,583 --> 00:01:19,000
+[beeping continues]
+
+7
+00:01:50,208 --> 00:01:53,208
+[tauntauns growling, squawking]
+
+8
+00:02:16,916 --> 00:02:20,916
+[AT-AT walkers stomping]
+
+9
+00:02:40,916 --> 00:02:45,416
+[transport whirring]
+
+10
+00:03:00,583 --> 00:03:03,583
+[wind whistling]
+
+11
+00:03:13,333 --> 00:03:14,416
+[R2-D2 whistles]
+
+12
+00:03:27,583 --> 00:03:30,583
+[Tusken Raiders shouting]
+
+13
+00:03:44,416 --> 00:03:46,500
+[dewback roars]
+
+14
+00:04:20,666 --> 00:04:23,333
+[Jawas exclaiming]
+
+15
+00:04:31,333 --> 00:04:34,333
+[speeder whirring]
+
+16
+00:05:12,666 --> 00:05:15,166
+[whirring continues]
+
+17
+00:05:51,250 --> 00:05:54,250
+[birds chirping]
+
+18
+00:05:58,166 --> 00:06:00,666
+[creature warbles]
+
+19
+00:06:06,958 --> 00:06:08,958
+[birds twittering]
+
+20
+00:06:11,541 --> 00:06:14,541
+[<i>Razor Crest</i> approaches]
+
+21
+00:06:14,625 --> 00:06:16,625
+[engines roaring]
+
+22
+00:06:20,166 --> 00:06:23,166
+[birds continue chirping, twittering]
+
+23
+00:06:56,083 --> 00:06:59,083
+[creature howling]
+
+24
+00:08:56,083 --> 00:08:59,833
+[people chanting]
+
+25
+00:08:59,916 --> 00:09:00,916
+[creature warbles]
+
+26
+00:09:01,000 --> 00:09:03,000
+[blasters firing]
+
+27
+00:09:05,791 --> 00:09:08,291
+[ski speeder rattling, whirring]
+
+28
+00:09:10,416 --> 00:09:12,416
+[blaster fire continues]
+
+29
+00:09:37,958 --> 00:09:40,958
+[flames crackling]
+
+30
+00:10:30,750 --> 00:10:33,250
+-[blasters firing]
+-[TIE fighters whirring]
+
+31
+00:10:36,291 --> 00:10:37,791
+[blaster fire continues]
+
+32
+00:10:45,083 --> 00:10:48,083
+[ski speeders whirring]
+
+33
+00:11:01,708 --> 00:11:05,416
+[Walkers stomping]
+
+34
+00:11:05,500 --> 00:11:08,500
+[blasters firing]
+
+35
+00:11:59,458 --> 00:12:01,958
+[wind whistling]
+
+36
+00:12:05,541 --> 00:12:08,541
+[thunder rumbling]
+
+37
+00:12:45,000 --> 00:12:47,000
+[shuttle whirring]
+
+38
+00:13:21,958 --> 00:13:24,958
+[TIE fighters whirring]
+
+39
+00:13:47,708 --> 00:13:51,208
+[whirring continues]
+
+40
+00:15:24,500 --> 00:15:27,000
+[wind whistling]
+
+41
+00:15:48,500 --> 00:15:52,500
+[wings flapping]
+
+42
+00:15:52,583 --> 00:15:54,583
+[porgs chittering]
+
+43
+00:15:57,208 --> 00:15:59,208
+[porg squawks]
+
+44
+00:16:21,625 --> 00:16:24,125
+-[sea creature roaring]
+-[splashing]
+
+45
+00:16:45,541 --> 00:16:47,958
+[roaring continues]
+
+46
+00:16:48,958 --> 00:16:49,958
+[splashing]
+
+47
+00:16:58,458 --> 00:17:01,458
+[waves crashing]
+
+48
+00:17:07,375 --> 00:17:10,875
+[waves crashing continues]
+
+49
+00:17:19,541 --> 00:17:23,375
+[<i>Millennium Falcon</i> taking off]
+
+50
+00:17:23,875 --> 00:17:26,375
+[thrusters firing]
+
+51
+00:17:29,583 --> 00:17:33,083
+[whirring]

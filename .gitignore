@@ -1,0 +1,9 @@
+.env
+venv/
+.venv/
+__pycache__/
+*.pyc
+data/memory.db*
+data/eval/eval_memory.db*
+data/qdrant_db/
+data/processed/.embed_cache_*.pkl
