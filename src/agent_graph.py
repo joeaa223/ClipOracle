@@ -211,7 +211,8 @@ def build_cine_graph(engine: CineSearchEngine, db_path: str = "data/memory.db"):
         raw_title = str(parsed.get("identified_title") or "").strip().strip("《》\"' ")
         identified = EN_TO_ZH_TITLE.get(raw_title.lower(), raw_title)
         lock_hint = {k: fmt_seconds(v) for k, v in progress.items()}
-        lang_rule = _lang_instruction(state.get("language", "zh"))
+        lang = state.get("language", "zh")
+        lang_rule = _lang_instruction(lang)
 
         learned_title = ""
         # 情况 1：识别出是本地精确字幕库以外的全球作品 -> 尝试“边聊边学”自动下载字幕热入库！
@@ -373,7 +374,8 @@ TMDB 全球实时档案：
         )
 
         lock_hint = {k: fmt_seconds(v) for k, v in progress.items()}
-        lang_rule = _lang_instruction(state.get("language", "zh"))
+        lang = state.get("language", "zh")
+        lang_rule = _lang_instruction(lang)
         answer_prompt = f"""你是专业的“氛围推荐与避雷 Agent”，已接入本地精排片库与 TMDB 全球 100 万+ 电影/电视剧实时搜索。
 用户长期避雷区：{dislikes}（绝对不能推荐踩中这些雷区的作品！）
 用户观影进度锁：{lock_hint}（不要剧透未观看部分）。
