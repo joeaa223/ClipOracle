@@ -216,6 +216,29 @@ class CineSearchEngine:
                 stats[zh] = (stats[zh][0], stats[zh][1] + 1)
         return [(zh, en, cnt) for zh, (en, cnt) in stats.items()]
 
+    def get_subtitles_around_time(
+        self,
+        title: str,
+        current_seconds: float,
+        window_before: float = 120.0,
+        window_after: float = 15.0,
+    ) -> list[dict]:
+        """伴看小窗专用：提取用户当前进度条附近 [-120s, +15s] 内的精确字幕片段"""
+        target = title.strip().lower()
+        low = max(0.0, current_seconds - window_before)
+        high = current_seconds + window_after
+        matched = [
+            c
+            for c in self.chunks
+            if (
+                str(c.get("title_zh", "")).strip().lower() == target
+                or str(c.get("title_en", "")).strip().lower() == target
+            )
+            and low <= float(c.get("start_seconds", 0.0)) <= high
+        ]
+        matched.sort(key=lambda c: float(c.get("start_seconds", 0.0)))
+        return matched
+
     def ingest_subtitle_file(self, srt_path: Path, movie_meta: dict) -> int:
         """
         边聊边学核心方法：将新下载或上传的 .srt 字幕实时切分、向量化并增量热入库。
