@@ -11,18 +11,26 @@ import streamlit.components.v1 as components
 from dotenv import load_dotenv
 from langfuse import get_client
 
+# 优先加载本地 .env，再把 Streamlit Cloud Secrets 同步到 os.environ（必须在导入 agent_graph 之前）
+load_dotenv()
+try:
+    for _k, _v in st.secrets.items():
+        if isinstance(_v, (str, int, float, bool)):
+            os.environ.setdefault(str(_k), str(_v))
+except Exception:
+    pass
+
 # 确保从项目根目录运行 `streamlit run src/app.py` 时能正常导入 src 下模块
 SRC_DIR = Path(__file__).resolve().parent
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 from agent_graph import ENABLE_SPOILER_LOCK, build_cine_graph, fmt_seconds, get_langfuse_callbacks
+from build_index import main as build_indexes_main
 from companion_agent import ask_watch_companion
 from companion_store import CompanionNotesStore
 from opensubtitles_live import is_opensubtitles_configured
 from search_engine import get_shared_engine
-
-load_dotenv()
 
 MOVIES_CATALOG = [
     ("星际穿越", "Interstellar", 169),
@@ -503,8 +511,14 @@ select:focus-visible {
 """
 
 
-@st.cache_resource(show_spinner="Loading ClipOracle models, hybrid indexes & LangGraph...")
+@st.cache_resource(show_spinner="Loading ClipOracle models, hybrid indexes & LangGraph (first cloud boot builds vector index ~1 min)...")
 def load_runtime():
+    qdrant_ready = (Path("data/qdrant_db") / "collection").exists()
+    bm25_ready = Path("data/processed/bm25_subtitles.pkl").exists()
+    if not qdrant_ready or not bm25_ready:
+        print("🚀 未检测到本地向量库，正在自动从 data/processed/ 构建双路索引...")
+        build_indexes_main()
+
     engine = get_shared_engine()
     app, db_conn = build_cine_graph(engine, db_path="data/memory.db")
     return engine, app, db_conn
