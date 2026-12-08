@@ -761,228 +761,13 @@ def init_session_state():
         st.session_state.companion_quick_q = None
 
 
-def enable_draggable_resizable_dialog():
-    """注入轻量前端脚本：让伴看小窗支持按住顶部标题栏自由拖拽 + 右下角自由缩放，且刷新不复位"""
-    components.html(
-        """
-        <script>
-        (function() {
-            const pWin = window.parent;
-            const pDoc = pWin.document;
-
-            // 注入全局样式，确保标题栏及拖拽条均显示 grab 手势（按钮保持 pointer）
-            if (!pDoc.getElementById('clip-dialog-ux-style')) {
-                const st = pDoc.createElement('style');
-                st.id = 'clip-dialog-ux-style';
-                st.textContent = `
-                    [role="dialog"] [data-testid="stDialogHeader"],
-                    [role="dialog"] [data-testid="stDialogHeader"] *:not(button):not(svg):not(path),
-                    .clip-drag-handle,
-                    .clip-drag-handle * {
-                        cursor: grab !important;
-                        user-select: none !important;
-                    }
-                    [role="dialog"].clip-dragging [data-testid="stDialogHeader"],
-                    [role="dialog"].clip-dragging .clip-drag-handle {
-                        cursor: grabbing !important;
-                    }
-                    [role="dialog"] button,
-                    [role="dialog"] button * {
-                        cursor: pointer !important;
-                    }
-                    #clip-dialog-resize-grip {
-                        position: sticky;
-                        bottom: 0;
-                        margin-left: auto;
-                        width: 22px;
-                        height: 22px;
-                        cursor: nwse-resize !important;
-                        z-index: 9999;
-                        display: flex;
-                        align-items: flex-end;
-                        justify-content: flex-end;
-                        color: #8b4513;
-                        font-size: 14px;
-                        line-height: 1;
-                        user-select: none;
-                        opacity: 0.75;
-                        transition: opacity 300ms ease-out;
-                    }
-                    #clip-dialog-resize-grip:hover {
-                        opacity: 1;
-                    }
-                `;
-                pDoc.head.appendChild(st);
-            }
-
-            function enhanceDialog() {
-                const dialog = pDoc.querySelector('[role="dialog"]');
-                if (!dialog) return;
-
-                // 1. 开启自由缩放与固定定位（复古纸面：2px 棕褐描边、4px 圆角、无阴影）
-                dialog.style.resize = 'both';
-                dialog.style.overflow = 'auto';
-                dialog.style.minWidth = '480px';
-                dialog.style.minHeight = '360px';
-                dialog.style.maxWidth = '96vw';
-                dialog.style.maxHeight = '94vh';
-                dialog.style.margin = '0';
-                dialog.style.boxSizing = 'border-box';
-                dialog.style.backgroundColor = '#faf0e2';
-                dialog.style.borderRadius = '4px';
-                dialog.style.border = '2px solid #8b4513';
-                dialog.style.boxShadow = 'none';
-
-                // 同时给标题文字所在的容器加上 grab 光标（兼容不同版本 Streamlit DOM）
-                const headerEl = dialog.querySelector('[data-testid="stDialogHeader"]') || dialog.querySelector('header');
-                if (headerEl) {
-                    headerEl.style.cursor = 'grab';
-                    headerEl.style.userSelect = 'none';
-                }
-                // 找到包含标题文本的节点也设为 grab（避免显示 I 型文本光标）
-                for (const el of dialog.querySelectorAll('h1, h2, h3, div, span, p')) {
-                    if (el.children.length === 0 && el.textContent && el.textContent.includes('Watch Companion')) {
-                        el.style.cursor = 'grab';
-                        el.style.userSelect = 'none';
-                        if (el.parentElement) {
-                            el.parentElement.style.cursor = 'grab';
-                            el.parentElement.style.userSelect = 'none';
-                        }
-                        break;
-                    }
-                }
-
-                // 恢复上次拖拽的位置与尺寸
-                const state = pWin.__clipOracleDialogState || {};
-                const rect = dialog.getBoundingClientRect();
-                dialog.style.position = 'fixed';
-                if (typeof state.left === 'number' && typeof state.top === 'number') {
-                    dialog.style.left = Math.max(0, Math.min(state.left, pWin.innerWidth - 180)) + 'px';
-                    dialog.style.top = Math.max(0, Math.min(state.top, pWin.innerHeight - 80)) + 'px';
-                } else {
-                    dialog.style.left = Math.max(16, (pWin.innerWidth - rect.width) / 2) + 'px';
-                    dialog.style.top = Math.max(16, (pWin.innerHeight - rect.height) / 2) + 'px';
-                }
-                if (state.width) dialog.style.width = state.width + 'px';
-                if (state.height) dialog.style.height = state.height + 'px';
-
-                // 添加显眼的右下角缩放手柄
-                if (!dialog.querySelector('#clip-dialog-resize-grip')) {
-                    const grip = pDoc.createElement('div');
-                    grip.id = 'clip-dialog-resize-grip';
-                    grip.title = 'Drag to resize / 拖动调整窗口大小';
-                    grip.textContent = '◢';
-                    dialog.appendChild(grip);
-                }
-
-                if (dialog.dataset.clipDraggableBound === '1') return;
-                dialog.dataset.clipDraggableBound = '1';
-
-                let isDragging = false;
-                let isResizing = false;
-                let offsetX = 0;
-                let offsetY = 0;
-                let startW = 0;
-                let startH = 0;
-                let startX = 0;
-                let startY = 0;
-
-                // 2. 在 dialog 上统一监听：顶部 68px 标题区或拖拽条触发拖拽；右下角手柄触发缩放
-                dialog.addEventListener('mousedown', (e) => {
-                    if (e.target.closest('#clip-dialog-resize-grip')) {
-                        const r = dialog.getBoundingClientRect();
-                        isResizing = true;
-                        startW = r.width;
-                        startH = r.height;
-                        startX = e.clientX;
-                        startY = e.clientY;
-                        e.preventDefault();
-                        return;
-                    }
-
-                    // 忽略点击关闭按钮、输入框、滑块等交互控件
-                    if (e.target.closest('button, input, textarea, select, a, [role="slider"]')) return;
-
-                    const r = dialog.getBoundingClientRect();
-                    const inTopHeaderZone = (e.clientY - r.top) <= 68;
-                    const inDragHandle = !!e.target.closest('.clip-drag-handle, [data-testid="stDialogHeader"], header');
-
-                    if (inTopHeaderZone || inDragHandle) {
-                        isDragging = true;
-                        offsetX = e.clientX - r.left;
-                        offsetY = e.clientY - r.top;
-                        dialog.classList.add('clip-dragging');
-                        e.preventDefault();
-                    }
-                });
-
-                const onMouseMove = (e) => {
-                    if (isDragging) {
-                        const newLeft = Math.max(0, Math.min(e.clientX - offsetX, pWin.innerWidth - 140));
-                        const newTop = Math.max(0, Math.min(e.clientY - offsetY, pWin.innerHeight - 60));
-                        dialog.style.left = newLeft + 'px';
-                        dialog.style.top = newTop + 'px';
-                        pWin.__clipOracleDialogState = Object.assign(
-                            pWin.__clipOracleDialogState || {},
-                            { left: Math.round(newLeft), top: Math.round(newTop) }
-                        );
-                    } else if (isResizing) {
-                        const newW = Math.max(480, Math.min(startW + (e.clientX - startX), pWin.innerWidth * 0.96));
-                        const newH = Math.max(360, Math.min(startH + (e.clientY - startY), pWin.innerHeight * 0.94));
-                        dialog.style.width = Math.round(newW) + 'px';
-                        dialog.style.height = Math.round(newH) + 'px';
-                        pWin.__clipOracleDialogState = Object.assign(
-                            pWin.__clipOracleDialogState || {},
-                            { width: Math.round(newW), height: Math.round(newH) }
-                        );
-                    }
-                };
-
-                const onMouseUp = () => {
-                    if (isDragging) {
-                        isDragging = false;
-                        dialog.classList.remove('clip-dragging');
-                    }
-                    if (isResizing) {
-                        isResizing = false;
-                    }
-                };
-
-                pWin.addEventListener('mousemove', onMouseMove);
-                pWin.addEventListener('mouseup', onMouseUp);
-
-                // 同时监听原生 CSS resize 变化并持久化
-                if (typeof pWin.ResizeObserver !== 'undefined') {
-                    const ro = new pWin.ResizeObserver(() => {
-                        const r = dialog.getBoundingClientRect();
-                        if (r.width > 100 && r.height > 100) {
-                            pWin.__clipOracleDialogState = Object.assign(
-                                pWin.__clipOracleDialogState || {},
-                                { width: Math.round(r.width), height: Math.round(r.height) }
-                            );
-                        }
-                    });
-                    ro.observe(dialog);
-                }
-            }
-
-            enhanceDialog();
-            setTimeout(enhanceDialog, 120);
-            setTimeout(enhanceDialog, 350);
-        })();
-        </script>
-        """,
-        height=0,
-    )
-
-
 def render_pip_popout_button(lang: str):
     """渲染原生 HTML 按钮：通过 Chrome/Edge Document Picture-in-Picture 弹出系统级始终置顶伴看小窗"""
     is_en = lang == "en"
     btn_label = (
-        "Pop Out Always-on-Top Window (YouTube / Any App)"
+        "Watch Companion"
         if is_en
-        else "弹出全局置顶小窗（切去 YouTube 也常驻最前）"
+        else "伴看小窗"
     )
     fallback_tip = (
         "Opened standalone window (use Chrome/Edge 116+ for native Always-on-Top)."
@@ -1092,6 +877,25 @@ def render_companion_body(
     def do_rerun():
         st.rerun(**rerun_kwargs)
 
+    # 若用户从历史记录点击“继续观看”，在控件渲染前恢复片名与进度
+    restore = st.session_state.pop("comp_restore_target", None)
+    if restore:
+        st.session_state["comp_custom_title"] = restore["title"]
+        is_restore_tv = restore["media_type"] == "tv"
+        st.session_state["comp_media_mode"] = (
+            ("TV" if is_en else "电视剧") if is_restore_tv else ("Movie" if is_en else "电影")
+        )
+        secs = int(float(restore.get("seconds") or 0))
+        mins = max(0, secs // 60)
+        if not is_restore_tv:
+            st.session_state["comp_movie_hmm"] = mins
+        else:
+            m_ep = re.search(r"S(\d+)E(\d+)", str(restore.get("label") or ""), re.IGNORECASE)
+            if m_ep:
+                st.session_state["comp_tv_s"] = int(m_ep.group(1))
+                st.session_state["comp_tv_e"] = int(m_ep.group(2))
+            st.session_state["comp_tv_min"] = min(90, mins)
+
     # --- 顶部控制区：类型 + 片名 + 进度条 ---
     if compact:
         c_type, c_pick = st.columns([1, 1.4])
@@ -1137,18 +941,17 @@ def render_companion_body(
     if not active_title:
         active_title = "Inception" if is_en else "盗梦空间"
 
-    # 进度条（电影：总分钟滑块；电视剧：季 + 集 + 当前集分钟滑块）
+    # 进度条（电影：单条 H:MM 滑块；电视剧：季 + 集 + 本集分钟）
     runtime_map = {zh: rt for zh, _, rt in MOVIES_CATALOG}
     runtime_map.update({en: rt for _, en, rt in MOVIES_CATALOG})
     if not is_tv:
-        max_min = runtime_map.get(active_title, 180)
-        cur_min = st.slider(
-            "Progress Bar (Minutes)" if is_en else "拖动进度条到你当前看到的位置（分钟）",
-            min_value=0,
-            max_value=max_min,
+        max_min = runtime_map.get(active_title, 240)
+        cur_min = st.select_slider(
+            "Progress Bar (H:MM)" if is_en else "拖动进度条到当前观看位置（时:分）",
+            options=list(range(0, max_min + 1)),
             value=min(45, max_min),
-            step=1,
-            key="comp_movie_min",
+            format_func=lambda m: f"{m // 60}:{m % 60:02d}",
+            key="comp_movie_hmm",
         )
         progress_seconds = float(cur_min * 60)
         progress_label = fmt_seconds(progress_seconds)
@@ -1188,6 +991,8 @@ def render_companion_body(
     )
 
     def _render_qa_panel():
+        chat_history = notes_store.get_chat_history(active_title)
+
         # 快捷提问 + 清空对话
         q1_col, q2_col, clr_col = st.columns([2.2, 2.2, 0.7])
         quick_q1 = "Why did the protagonist just do that?" if is_en else "目前这里为什么主角会这样做？"
@@ -1200,13 +1005,13 @@ def render_companion_body(
                 st.session_state.companion_quick_q = quick_q2
         with clr_col:
             if st.button("Clear" if is_en else "清空", use_container_width=True, key="comp_clear_btn", help="Clear Chat" if is_en else "清空对话"):
-                st.session_state.companion_history = []
+                notes_store.clear_chat_history(active_title)
                 do_rerun()
 
-        # 聊天消息气泡区（标准 Chat 样式）
+        # 聊天消息气泡区（标准 Chat 样式，持久化读取当前片名的历史对话）
         qa_box = st.container(height=300 if compact else 310, border=True)
         with qa_box:
-            if not st.session_state.companion_history:
+            if not chat_history:
                 with st.chat_message("assistant"):
                     st.markdown(
                         f"Hi! I'm watching **{active_title}** with you at **`{progress_label}`**. "
@@ -1216,10 +1021,9 @@ def render_companion_body(
                         "有看不懂的镜头、台词或角色动机随时问我，绝不剧透后面！"
                     )
 
-            for item in st.session_state.companion_history:
+            for item in chat_history:
                 role = item["role"]
-                avatar = None
-                with st.chat_message(role, avatar=avatar):
+                with st.chat_message(role):
                     if item.get("progress"):
                         st.markdown(
                             f'<div style="margin-bottom:0.25rem;">'
@@ -1242,8 +1046,14 @@ def render_companion_body(
         final_q = chat_q.strip() if chat_q and chat_q.strip() else st.session_state.companion_quick_q
         if final_q:
             st.session_state.companion_quick_q = None
-            st.session_state.companion_history.append(
-                {"role": "user", "content": final_q, "progress": progress_label}
+            m_type = "tv" if is_tv else "movie"
+            notes_store.add_chat_message(
+                media_title=active_title,
+                media_type=m_type,
+                progress_label=progress_label,
+                progress_seconds=progress_seconds,
+                role="user",
+                content=final_q,
             )
             with qa_box:
                 with st.chat_message("user"):
@@ -1259,22 +1069,23 @@ def render_companion_body(
                         resp = ask_watch_companion(
                             engine=engine,
                             media_title=active_title,
-                            media_type="tv" if is_tv else "movie",
+                            media_type=m_type,
                             progress_label=progress_label,
                             progress_seconds=progress_seconds,
                             question=final_q,
-                            history=st.session_state.companion_history[:-1],
+                            history=chat_history,
                             lang=lang,
                         )
                         if os.getenv("LANGFUSE_PUBLIC_KEY") and os.getenv("LANGFUSE_SECRET_KEY"):
                             get_client().flush()
-            st.session_state.companion_history.append(
-                {
-                    "role": "assistant",
-                    "content": resp["answer"],
-                    "progress": progress_label,
-                    "subs": resp.get("nearby_subtitles") or [],
-                }
+            notes_store.add_chat_message(
+                media_title=active_title,
+                media_type=m_type,
+                progress_label=progress_label,
+                progress_seconds=progress_seconds,
+                role="assistant",
+                content=resp["answer"],
+                subs=resp.get("nearby_subtitles") or [],
             )
             do_rerun()
 
@@ -1297,6 +1108,9 @@ def render_companion_body(
 
         if save_note_btn and note_text.strip():
             notes_store.add_note(active_title, progress_label, note_text.strip())
+            notes_store.upsert_watch_session(
+                active_title, "tv" if is_tv else "movie", progress_label, progress_seconds
+            )
             do_rerun()
 
         saved_notes = notes_store.get_notes(active_title)
@@ -1324,23 +1138,85 @@ def render_companion_body(
                 st.markdown("<hr style='margin:0.45rem 0;border:none;border-top:1px dashed rgba(139,69,19,0.28);'/>", unsafe_allow_html=True)
 
         if saved_notes:
-            md_export = notes_store.export_markdown(active_title)
+            txt_export = notes_store.export_txt(active_title)
             st.download_button(
-                label="Export Notes (.md)" if is_en else "导出笔记 (.md)",
-                data=md_export,
-                file_name=f"{active_title}_notes.md",
-                mime="text/markdown",
+                label="Export Notes (.txt)" if is_en else "导出笔记 (.txt)",
+                data=txt_export,
+                file_name=f"{active_title}_notes.txt",
+                mime="text/plain",
                 use_container_width=True,
             )
 
+    def _render_history_panel():
+        history_rows = notes_store.get_watch_history()
+        hist_box = st.container(height=320, border=True)
+        with hist_box:
+            if not history_rows:
+                st.caption(
+                    "No watch history yet. Ask a question or save a note to record your session!"
+                    if is_en
+                    else "暂无观看历史，提问或保存笔记后会自动记录在这里！"
+                )
+            for idx, h in enumerate(history_rows):
+                m_title = h["media_title"]
+                m_type_label = (
+                    ("TV" if is_en else "剧集")
+                    if h["media_type"] == "tv"
+                    else ("Movie" if is_en else "电影")
+                )
+                stats_str = (
+                    f"{h['qa_count']} Q&A · {h['note_count']} Notes"
+                    if is_en
+                    else f"{h['qa_count']} 条问答 · {h['note_count']} 条笔记"
+                )
+                st.markdown(
+                    f"""
+                    <div class="sub-card" style="padding:0.65rem 0.85rem;margin:0.35rem 0;">
+                        <div class="sub-card-head" style="margin-bottom:0.25rem;padding-bottom:0.3rem;">
+                            <span class="sub-title" style="font-size:0.9rem;">{html.escape(m_title)}</span>
+                            <span class="timecode-pill" style="font-size:11px;">{html.escape(h['last_progress_label'])}</span>
+                        </div>
+                        <div style="font-size:12px;color:#6f4222;">
+                            {m_type_label} · {stats_str} · {html.escape(h['updated_at'])}
+                        </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+                b_l, b_r = st.columns([4, 1])
+                with b_l:
+                    if st.button(
+                        "Resume" if is_en else "继续观看",
+                        key=f"resume_hist_{idx}",
+                        use_container_width=True,
+                    ):
+                        st.session_state["comp_restore_target"] = {
+                            "title": m_title,
+                            "media_type": h["media_type"],
+                            "label": h["last_progress_label"],
+                            "seconds": h["last_progress_seconds"],
+                        }
+                        do_rerun()
+                with b_r:
+                    if st.button(
+                        "×",
+                        key=f"del_hist_{idx}",
+                        help="Delete history" if is_en else "删除该片全部记录",
+                        use_container_width=True,
+                    ):
+                        notes_store.delete_watch_history(m_title)
+                        do_rerun()
+
     if compact:
-        tab_qa, tab_notes = st.tabs(
-            ["Scene Q&A", "Watch Notes"] if is_en else ["剧情伴看问答", "观影笔记"]
+        tab_qa, tab_notes, tab_hist = st.tabs(
+            ["Scene Q&A", "Watch Notes", "History"] if is_en else ["剧情伴看问答", "观影笔记", "历史记录"]
         )
         with tab_qa:
             _render_qa_panel()
         with tab_notes:
             _render_notes_panel()
+        with tab_hist:
+            _render_history_panel()
     else:
         st.divider()
         col_qa, col_notes = st.columns([1.35, 1.0], gap="medium")
@@ -1350,27 +1226,6 @@ def render_companion_body(
         with col_notes:
             st.markdown("#### Watch Notes" if is_en else "#### 观影笔记")
             _render_notes_panel()
-
-
-@st.dialog("Watch Companion · 伴看小窗", width="large")
-def show_watch_companion(engine, notes_store: CompanionNotesStore, lang: str):
-    """页内可拖拽悬浮伴看小窗"""
-    enable_draggable_resizable_dialog()
-    is_en = lang == "en"
-    drag_tip = (
-        "⋮⋮ Drag title bar or here to move window · Drag ◢ corner to resize"
-        if is_en
-        else "⋮⋮ 按住顶部标题或此处随意拖拽移动 · 按住右下角 ◢ 自由缩放尺寸"
-    )
-    st.markdown(
-        f'<div class="clip-drag-handle" style="font-size:12px;color:#8b4513;letter-spacing:0.1em;text-transform:uppercase;'
-        f'background:#f5e6d3;border:2px dashed rgba(139,69,19,0.35);'
-        f'border-radius:4px;padding:6px 12px;margin-bottom:0.5rem;text-align:center;">'
-        f'{drag_tip}</div>',
-        unsafe_allow_html=True,
-    )
-    render_pip_popout_button(lang)
-    render_companion_body(engine, notes_store, lang, compact=False)
 
 
 def main():
@@ -1575,13 +1430,7 @@ def main():
         lf_on = bool(os.getenv("LANGFUSE_PUBLIC_KEY") and os.getenv("LANGFUSE_SECRET_KEY"))
         st.caption(f"{t['langfuse_label']}{t['langfuse_on'] if lf_on else t['langfuse_off']}")
 
-        if st.button(
-            "Open Watch Companion" if lang == "en" else "打开伴看小窗（进度问答+笔记）",
-            use_container_width=True,
-            type="primary",
-            key="sidebar_companion_btn",
-        ):
-            show_watch_companion(engine, notes_store, lang)
+        render_pip_popout_button(lang)
 
         if st.button(t["new_session"], use_container_width=True):
             st.session_state.thread_id = f"ui_session_{uuid.uuid4().hex[:8]}"
@@ -1606,8 +1455,8 @@ def main():
         unsafe_allow_html=True,
     )
 
-    # 伴看小窗快捷入口条（同时提供：1. 全局始终置顶 PiP 窗口；2. 页内弹窗）
-    comp_col1, comp_col2, comp_col3 = st.columns([2.1, 1.65, 1.1])
+    # 伴看小窗快捷入口条（全局始终置顶 PiP 窗口）
+    comp_col1, comp_col2 = st.columns([2.6, 1.8])
     with comp_col1:
         st.caption(
             "Watching on YouTube / Netflix? Pop out an always-on-top Watch Companion window!"
@@ -1616,13 +1465,6 @@ def main():
         )
     with comp_col2:
         render_pip_popout_button(lang)
-    with comp_col3:
-        if st.button(
-            "In-Page Modal" if lang == "en" else "页内小窗",
-            use_container_width=True,
-            key="hero_companion_btn",
-        ):
-            show_watch_companion(engine, notes_store, lang)
 
     # 欢迎态快捷提问按钮
     if not st.session_state.messages:
